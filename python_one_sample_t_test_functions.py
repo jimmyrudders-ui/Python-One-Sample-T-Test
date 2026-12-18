@@ -1,4 +1,4 @@
-#SUMMARY - A script that holds functions for Python Hypthesis Test
+#SUMMARY - A script that holds functions for python_one_sample_t_test
 
 #import libraries
 import matplotlib.pyplot as plt
