@@ -11,7 +11,7 @@ from pathlib import Path
 #gets whether data has title row
 def get_title():
     while True:
-        title = input("Does your data column have a title (Yes/No): ").strip().lower()
+        title = input("Does column A have a title (Yes/No): ").strip().lower()
         if title in ("yes", "no"):
             return title
         else:
@@ -79,16 +79,23 @@ def get_file_path():
 
 
 
+#read in excel file
+def get_df(path, title):
+    return pd.read_excel(path, sheet_name=0, header=None)
 
-#loads in sheet
-def load_sheet(path, title):
-    if title == "no":
-        sheet = pd.read_excel(path, sheet_name=0, header=None)
-    elif title == "yes":
-        sheet = pd.read_excel(path, sheet_name=0, header=0)
 
-    sheet = pd.to_numeric(sheet.iloc[:, 0], errors="coerce").dropna().to_numpy()
-    return sheet
+
+
+#load in column from df
+def load_column(df, column_num):
+    return pd.to_numeric(df.iloc[:, column_num], errors="coerce").dropna().to_numpy()
+
+
+
+
+#name columns if there is a title row
+def name_column(df, column_num):
+    return df.iat[0, column_num] #name column the title of column (first row of column)
 
 
 #Calculates critical t value
@@ -106,12 +113,12 @@ def calc_t_critical(df, sig_level, test_type):
 
 
 #Makes sample_histogram
-def make_sample_hist(sheet, null_mean, sample_mean, n):
+def make_sample_hist(column, null_mean, sample_mean, n):
     #create plot
     fig, ax = plt.subplots(figsize=(8, 5)) 
 
     #create histogram
-    ax.hist(sheet, bins="auto", density=True, alpha=0.6, label=f"Sample Data (n = {n})")
+    ax.hist(column, bins="auto", density=True, alpha=0.6, label=f"Sample Data (n = {n})")
 
     #make line for sample and null mean
     ax.axvline(sample_mean, color="C1", lw=2, label=f"Sample Mean = {sample_mean:.3f}")
@@ -182,14 +189,16 @@ def make_t_curve(t_score, t_crit, test_type, df, p_value):
 
 
 #print results
-def print_results(n, sample_mean, null_mean, t_stat, p_value, sig_level):
+def print_results(n, sample_mean, sd, null_mean, t_stat, p_value, sig_level, column_name):
     print("\n" + "=="*50)
     print("Results of Hypothesis Test")
     print("=="*50)
 
     #summary stats
+    print(f"Column Name:        {column_name}")
     print(f"Sample Size (n):    {n}")
     print(f"Sample Mean:        {sample_mean:.3f}")
+    print(f"Sample SD:          {sd:.3f}")
     print(f"Null Mean:          {null_mean:.3f}")
     print(f"Test Statistic (t): {t_stat:.3f}")
     print(f"P-value:            {p_value:.3f}")

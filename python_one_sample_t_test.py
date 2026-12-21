@@ -18,41 +18,53 @@ OUTPUT_DIR = SCRIPT_DIR / "Outputs"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
-#get whether there us a title, the null hypothesis, confidence level, and whether it is a right, 
-#left, or two sided test
-from python_one_sample_t_test_functions import get_title, get_null_mean, get_sig_level, get_test_type, get_file_path
-path = get_file_path()
+#get file path, whether there us a title row, read in file, and name columns
+from python_one_sample_t_test_functions import get_title, get_file_path, get_df, load_column, name_column
+
+path = get_file_path() #get file path and  whether there is a title
 title = get_title()
-null_mean = get_null_mean()
+
+df = get_df(path, title) #read in excel file and put columns into arrays
+column = load_column(df, 0)
+
+column_name = "Column A"
+
+if title == "yes": #rename columns if there is a title
+    column_name = name_column(df, 0)
+
+
+
+
+#get the test_type, null_mean and sig level
+from python_one_sample_t_test_functions import get_sig_level, get_test_type, get_null_mean
 sig_level = get_sig_level()
 test_type = get_test_type()
-
-#read in column A until empty
-from python_one_sample_t_test_functions import load_sheet
-sheet = load_sheet(path, title)
+null_mean = get_null_mean()
 
 
 
 #get n, sample mean, and sample sd
-sample_mean = np.mean(sheet)
-sample_sd = np.std(sheet, ddof=1)
-n = sheet.size
+x_bar = np.mean(column)
+sd = np.std(column, ddof=1)
+n = column.size
 
 
 
-#get t-score and t critical value
+#get t-score, t critical value, and p-value
 from python_one_sample_t_test_functions import calc_t_critical
-alt_map = {"right": "greater", "left": "less", "two": "two-sided"}
-result = stats.ttest_1samp(sheet, popmean=null_mean, alternative=alt_map[test_type])
+
+alt_map = {"right": "greater", "left": "less", "two": "two-sided"} # lt map for test type parameter
+result = stats.ttest_1samp(column, popmean=null_mean, alternative=alt_map[test_type]) #calculates t-stat and p value
 t_stat = result.statistic
 p_value = result.pvalue
-t_crit = calc_t_critical(n-1, sig_level, test_type)
+
+t_crit = calc_t_critical(n-1, sig_level, test_type) #calculates critical t-value
 
 
 
 #create Sample Distribution Histogram and Save to Outputs Files
 from python_one_sample_t_test_functions import make_sample_hist
-sample_dist = make_sample_hist(sheet, null_mean, sample_mean, n)
+sample_dist = make_sample_hist(column, null_mean, x_bar, n)
 sample_dist.savefig(OUTPUT_DIR / "sample_distribution.png", dpi=150, bbox_inches="tight")
 plt.show()
 
@@ -68,4 +80,4 @@ plt.show()
 
 #print results
 from python_one_sample_t_test_functions import print_results
-print_results(n, sample_mean, null_mean, t_stat, p_value, sig_level)
+print_results(n, x_bar, sd, null_mean, t_stat, p_value, sig_level, column_name)
