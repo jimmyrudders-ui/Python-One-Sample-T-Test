@@ -7,6 +7,7 @@ import pandas as pd
 from scipy import stats
 import os
 from pathlib import Path
+from scipy.stats import gaussian_kde
 
 #gets whether data has title row
 def get_title():
@@ -113,16 +114,45 @@ def calc_t_critical(df, sig_level, test_type):
 
 
 #Makes sample_histogram
-def make_sample_hist(column, null_mean, sample_mean, n):
+def make_sample_hist(column, null_mean, sample_mean, n, column_name):
     #create plot
     fig, ax = plt.subplots(figsize=(8, 5)) 
 
-    #create histogram
-    ax.hist(column, bins="auto", density=True, alpha=0.6, label=f"Sample Data (n = {n})")
+
+    #decide bins and window
+    unique = np.unique(column) #number of unique values in column
+
+    if len(unique) <= 1: #if data is constant
+        bins = [column[0] - 0.5, column[0] + 0.5] #bins
+        window = (column[0] - 1, column[0] + 1) #window is constant value +- 1
+    elif len(unique) <= 10: #if data is discrete, small n
+        bins = np.arange(unique.min() - 0.5, unique.max() + 1.5, 1) #bins 9 bins based on smalled and largest values
+        window = (bins[0], bins[-1]) # window is smallest and largest value
+    else: #if data is discrete, large n
+        low, high = np.percentile(column, [1, 99]) #set window as first and 99th percentile
+
+        if low == high: #if first and 99th percentile are the same value then window is min and max
+            low, high = column.min(), column.max()
+
+        bins = int(np.clip(np.sqrt(len(column)), 8, 30)) #number of bins is between 8 and 30 
+
+        window = (low, high)
+
+    #make hist
+    ax.hist(column, bins=bins, range=window, density=True, alpha=0.6, edgecolor="white", label=f"Sample Data (n = {n})")
+    ax.set_xlim(*window)
+
+    
 
     #make line for sample and null mean
-    ax.axvline(sample_mean, color="C1", lw=2, label=f"Sample Mean = {sample_mean:.3f}")
-    ax.axvline(null_mean, color="C3", lw=2, ls="--", label=f"Null Mean = {null_mean:.3f}")
+    ax.axvline(sample_mean, color="k", lw=2, label=f"Sample Mean = {sample_mean:.3f}")
+    ax.axvline(null_mean, color="r", lw=2, ls="--", label=f"Null Mean = {null_mean:.3f}")
+
+    #make density lines if number of unique values is 2 or more
+    if len(unique) >= 2:
+        kde = gaussian_kde(column) #get KDE of column
+        points = np.linspace(column.min(), column.max(), 200) #make 200 estimated KDE points
+        ax.plot(points, kde(points), lw=2, color = "midnightblue", label=f"{column_name} density") #plot points
 
     #make labels, title, and legend
     ax.set_xlabel("Value")
@@ -146,32 +176,31 @@ def make_t_curve(t_score, t_crit, test_type, df, p_value):
     y = stats.t.pdf(x, df)
     
     #make t curve
-    ax.plot(x, y, color="black", lw=2, label=f"T-distribution (df={df})")
+    ax.plot(x, y, color="k", lw=2, label=f"T-distribution (df={df})")
     
     #shade the rejection region
     if test_type == "two":
-        ax.fill_between(x, y, where=(x <= t_crit[0]), color="C3", alpha=0.3, label="Rejection Region")
-        ax.fill_between(x, y, where=(x >= t_crit[1]), color="C3", alpha=0.3)
+        ax.fill_between(x, y, where=(x <= t_crit[0]), color="r", alpha=0.3, label="Rejection Region")
+        ax.fill_between(x, y, where=(x >= t_crit[1]), color="r", alpha=0.3)
         
     elif test_type == "right":
-        ax.fill_between(x, y, where=(x >= t_crit), color="C3", alpha=0.3, label="Rejection Region")
+        ax.fill_between(x, y, where=(x >= t_crit), color="r", alpha=0.3, label="Rejection Region")
         
     elif test_type == "left":
-        ax.fill_between(x, y, where=(x <= t_crit), color="C3", alpha=0.3, label="Rejection Region")
+        ax.fill_between(x, y, where=(x <= t_crit), color="r", alpha=0.3, label="Rejection Region")
 
     #shade the p-value region
     if test_type == "two":
-        ax.fill_between(x, y, where=(x >= abs(t_score)), color="C0", alpha=0.4, label=f"Observed P-Value (p = {p_value:.3f})")
-        ax.fill_between(x, y, where=(x <= -abs(t_score)), color="C0", alpha=0.4)
+        ax.fill_between(x, y, where=(x >= abs(t_score)), color="b", alpha=0.4, label=f"Observed P-Value (p = {p_value:.3f})")
+        ax.fill_between(x, y, where=(x <= -abs(t_score)), color="b", alpha=0.4)
     elif test_type == "right":
-        ax.fill_between(x, y, where=(x >= t_score), color="C0", alpha=0.4, label=f"Observed P-Value (p = {p_value:.3f})")
+        ax.fill_between(x, y, where=(x >= t_score), color="b", alpha=0.4, label=f"Observed P-Value (p = {p_value:.3f})")
     elif test_type == "left":
-        ax.fill_between(x, y, where=(x <= t_score), color="C0", alpha=0.4, label=f"Observed P-Value (p = {p_value:.3f})")
+        ax.fill_between(x, y, where=(x <= t_score), color="b", alpha=0.4, label=f"Observed P-Value (p = {p_value:.3f})")
 
     #make line for t-score
     t_height = stats.t.pdf(t_score, df)
-    ax.vlines(x=t_score, ymin=0, ymax=t_height, color="C0", lw=2.5, 
-              label=f"Test Statistic (t = {t_score:.3f})")
+    ax.vlines(x=t_score, ymin=0, ymax=t_height, color="r", lw=2.5, label=f"Test Statistic (t = {t_score:.3f})")
 
     #set x limits
     ax.set_xlim(-5, 5)

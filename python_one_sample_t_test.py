@@ -10,6 +10,7 @@ import pandas as pd
 from scipy import stats
 import os
 from pathlib import Path
+from scipy.stats import gaussian_kde
 
 
 #Create directory for outputs
@@ -64,7 +65,7 @@ t_crit = calc_t_critical(n-1, sig_level, test_type) #calculates critical t-value
 
 #create Sample Distribution Histogram and Save to Outputs Files
 from python_one_sample_t_test_functions import make_sample_hist
-sample_dist = make_sample_hist(column, null_mean, x_bar, n)
+sample_dist = make_sample_hist(column, null_mean, x_bar, n, column_name)
 sample_dist.savefig(OUTPUT_DIR / "sample_distribution.png", dpi=150, bbox_inches="tight")
 plt.show()
 
