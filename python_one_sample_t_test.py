@@ -28,6 +28,10 @@ title = get_title()
 df = get_df(path, title) #read in excel file and put columns into arrays
 column = load_column(df, 0)
 
+if len(column) == 0: #if column is empty abort program
+    print("Empty column, ending program.")
+    SystemExit
+
 column_name = "Column A"
 
 if title == "yes": #rename columns if there is a title

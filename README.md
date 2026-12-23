@@ -1,9 +1,7 @@
 ## One-Sample t-Test from Excel
-
 A Python project that reads a sample of numeric data from an Excel file (column A) and performs a one-sample t-test against a user-specified null mean. It then reports the sample statistics, the test statistic, the p-value, and a decision, and it generates two annotated plots: a histogram of the sample and a t-distribution curve showing the rejection region and the observed p-value.
 
 ## Features
-
 - Interactive command-line prompts (no need to edit the code)
 - Reads the first column of the first sheet of an `.xlsx` / `.xls` file
 - Optional header row handling
@@ -15,7 +13,6 @@ A Python project that reads a sample of numeric data from an Excel file (column 
 - Prints a clear decision and the reason for it
 
 ## Requirements
-
 - Python 3.8+
 - [matplotlib](https://matplotlib.org/)
 - [numpy](https://numpy.org/)
@@ -24,8 +21,6 @@ A Python project that reads a sample of numeric data from an Excel file (column 
 - [openpyxl](https://openpyxl.readthedocs.io/) (needed by pandas to read `.xlsx` files)
 
 ## Installation
-
-```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/jimmyrudders-ui/Python-One-Sample-T-Test.git
+cd Python-One-Sample-T-Test
 pip install matplotlib numpy pandas scipy openpyxl

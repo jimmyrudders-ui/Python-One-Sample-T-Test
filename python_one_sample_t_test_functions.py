@@ -140,8 +140,6 @@ def make_sample_hist(column, null_mean, sample_mean, n, column_name):
 
     #make hist
     ax.hist(column, bins=bins, range=window, density=True, alpha=0.6, edgecolor="white", label=f"Sample Data (n = {n})")
-    ax.set_xlim(*window)
-
     
 
     #make line for sample and null mean
@@ -153,6 +151,10 @@ def make_sample_hist(column, null_mean, sample_mean, n, column_name):
         kde = gaussian_kde(column) #get KDE of column
         points = np.linspace(column.min(), column.max(), 200) #make 200 estimated KDE points
         ax.plot(points, kde(points), lw=2, color = "midnightblue", label=f"{column_name} density") #plot points
+
+
+    #set window
+    ax.set_xlim(*window)
 
     #make labels, title, and legend
     ax.set_xlabel("Value")
